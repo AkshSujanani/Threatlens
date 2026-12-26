@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "batch_id": "0198f3a2-0000-7000-8000-000000000008",
+  "sent_at": "2026-12-26T10:00:00Z",
+  "events": [
+    {
+      "event_id": "410a61e0-7d69-577b-98a3-e9648be99348",
+      "occurred_at": "2026-12-26T09:48:20.123456Z",
+      "category": "account",
+      "action": "user_created",
+      "outcome": "success",
+      "synthetic": false,
+      "source": {
+        "collector": "eventlog",
+        "channel": "Security",
+        "provider": "Microsoft-Windows-Security-Auditing",
+        "code": "4720",
+        "record_id": 41014
+      },
+      "actor": {
+        "name": "alice",
+        "domain": "DESKTOP-01",
+        "sid": "S-1-5-21-1004336348-1177238915-682003330-1001",
+        "logon_id": "0x3e7a1"
+      },
+      "target_user": {
+        "name": "svc_backup",
+        "domain": "DESKTOP-01",
+        "sid": "S-1-5-21-1004336348-1177238915-682003330-1105"
+      }
+    }
+  ]
+}

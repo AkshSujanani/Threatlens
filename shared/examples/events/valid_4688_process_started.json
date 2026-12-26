@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0",
+  "batch_id": "0198f3a2-0000-7000-8000-000000000004",
+  "sent_at": "2026-12-26T10:00:00Z",
+  "events": [
+    {
+      "event_id": "e7b96268-ba1d-5973-ab7a-a13049422638",
+      "occurred_at": "2026-12-26T09:44:10.123456Z",
+      "category": "process",
+      "action": "process_started",
+      "outcome": "success",
+      "synthetic": false,
+      "source": {
+        "collector": "eventlog",
+        "channel": "Security",
+        "provider": "Microsoft-Windows-Security-Auditing",
+        "code": "4688",
+        "record_id": 41006
+      },
+      "actor": {
+        "name": "alice",
+        "domain": "DESKTOP-01",
+        "sid": "S-1-5-21-1004336348-1177238915-682003330-1001",
+        "logon_id": "0x3e7a1"
+      },
+      "process": {
+        "pid": 6120,
+        "name": "update.exe",
+        "path": "C:\\Users\\alice\\AppData\\Local\\Temp\\update.exe",
+        "parent": {
+          "pid": 4120,
+          "name": "explorer.exe",
+          "path": "C:\\Windows\\explorer.exe"
+        }
+      }
+    },
+    {
+      "event_id": "4b4901d4-86f2-543f-b6f2-d35f7cac9dec",
+      "occurred_at": "2026-12-26T09:44:20.123456Z",
+      "category": "process",
+      "action": "process_started",
+      "outcome": "success",
+      "synthetic": false,
+      "source": {
+        "collector": "eventlog",
+        "channel": "Security",
+        "provider": "Microsoft-Windows-Security-Auditing",
+        "code": "4688",
+        "record_id": 41007
+      },
+      "actor": {
+        "name": "alice",
+        "domain": "DESKTOP-01",
+        "sid": "S-1-5-21-1004336348-1177238915-682003330-1001",
+        "logon_id": "0x3e7a1"
+      },
+      "process": {
+        "pid": 6188,
+        "name": "sync.exe",
+        "path": "C:\\Users\\Public\\sync.exe",
+        "parent": {
+          "pid": 4120,
+          "name": "explorer.exe",
+          "path": "C:\\Windows\\explorer.exe"
+        }
+      }
+    },
+    {
+      "event_id": "b64731cd-0661-5b1e-8bd5-3fcf2f7f382c",
+      "occurred_at": "2026-12-26T09:44:31.123456Z",
+      "category": "process",
+      "action": "process_started",
+      "outcome": "success",
+      "synthetic": false,
+      "source": {
+        "collector": "eventlog",
+        "channel": "Security",
+        "provider": "Microsoft-Windows-Security-Auditing",
+        "code": "4688",
+        "record_id": 41008
+      },
+      "actor": {
+        "name": "alice",
+        "domain": "DESKTOP-01",
+        "sid": "S-1-5-21-1004336348-1177238915-682003330-1001",
+        "logon_id": "0x3e7a1"
+      },
+      "process": {
+        "pid": 6240,
+        "name": "powershell.exe",
+        "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "encoded_command": true,
+        "parent": {
+          "pid": 4120,
+          "name": "explorer.exe",
+          "path": "C:\\Windows\\explorer.exe"
+        }
+      }
+    },
+    {
+      "event_id": "b42cdb3e-b09e-5f01-b7b0-6a5fc567a62d",
+      "occurred_at": "2026-12-26T09:44:52.123456Z",
+      "category": "process",
+      "action": "process_started",
+      "outcome": "success",
+      "synthetic": false,
+      "source": {
+        "collector": "eventlog",
+        "channel": "Security",
+        "provider": "Microsoft-Windows-Security-Auditing",
+        "code": "4688",
+        "record_id": 41009
+      },
+      "actor": {
+        "name": "alice",
+        "domain": "DESKTOP-01",
+        "sid": "S-1-5-21-1004336348-1177238915-682003330-1001",
+        "logon_id": "0x3e7a1"
+      },
+      "process": {
+        "pid": 6304,
+        "name": "powershell.exe",
+        "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "command_line": "powershell.exe -File C:\\Tools\\report.ps1 -Password [REDACTED]",
+        "encoded_command": false,
+        "parent": {
+          "pid": 4120,
+          "name": "explorer.exe",
+          "path": "C:\\Windows\\explorer.exe"
+        }
+      }
+    }
+  ]
+}

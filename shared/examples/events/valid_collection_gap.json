@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "batch_id": "0198f3a2-0000-7000-8000-000000000013",
+  "sent_at": "2026-12-26T10:00:00Z",
+  "events": [
+    {
+      "event_id": "0198f3a1-0000-7000-8000-000000000002",
+      "occurred_at": "2026-12-26T09:52:00Z",
+      "category": "agent",
+      "action": "collection_gap",
+      "outcome": "unknown",
+      "synthetic": false,
+      "source": {
+        "collector": "agent",
+        "channel": "Security"
+      }
+    }
+  ]
+}

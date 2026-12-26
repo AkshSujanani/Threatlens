@@ -1,0 +1,68 @@
+{
+  "description": "category process requires the process object.",
+  "device_kind": "endpoint",
+  "expected_rejection": {
+    "index": 1,
+    "event_id": "b3d90118-ff77-53a5-9198-5d705a6efbf0",
+    "code": "invalid_event"
+  },
+  "batch": {
+    "schema_version": "1.0",
+    "batch_id": "0198f3a2-0000-7000-8000-000000000018",
+    "sent_at": "2026-12-26T10:00:00Z",
+    "events": [
+      {
+        "event_id": "7388aa73-557f-5624-85b6-351523514436",
+        "occurred_at": "2026-12-26T09:54:00.123456Z",
+        "category": "account",
+        "action": "user_created",
+        "outcome": "success",
+        "synthetic": false,
+        "source": {
+          "collector": "eventlog",
+          "channel": "Security",
+          "provider": "Microsoft-Windows-Security-Auditing",
+          "code": "4720",
+          "record_id": 41029
+        },
+        "actor": {
+          "name": "alice",
+          "domain": "DESKTOP-01",
+          "sid": "S-1-5-21-1004336348-1177238915-682003330-1001",
+          "logon_id": "0x3e7a1"
+        },
+        "target_user": {
+          "name": "svc_backup",
+          "domain": "DESKTOP-01",
+          "sid": "S-1-5-21-1004336348-1177238915-682003330-1105"
+        }
+      },
+      {
+        "event_id": "b3d90118-ff77-53a5-9198-5d705a6efbf0",
+        "occurred_at": "2026-12-26T09:54:00.123456Z",
+        "category": "process",
+        "action": "process_started",
+        "outcome": "success",
+        "synthetic": false,
+        "source": {
+          "collector": "eventlog",
+          "channel": "Security",
+          "provider": "Microsoft-Windows-Security-Auditing",
+          "code": "4720",
+          "record_id": 41028
+        },
+        "actor": {
+          "name": "alice",
+          "domain": "DESKTOP-01",
+          "sid": "S-1-5-21-1004336348-1177238915-682003330-1001",
+          "logon_id": "0x3e7a1"
+        },
+        "target_user": {
+          "name": "svc_backup",
+          "domain": "DESKTOP-01",
+          "sid": "S-1-5-21-1004336348-1177238915-682003330-1105"
+        }
+      }
+    ]
+  }
+}

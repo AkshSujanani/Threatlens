@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "batch_id": "0198f3a2-0000-7000-8000-000000000010",
+  "sent_at": "2026-12-26T10:00:00Z",
+  "events": [
+    {
+      "event_id": "4df827bb-c683-5016-967c-e825383e4ed4",
+      "occurred_at": "2026-12-26T09:49:30.123456Z",
+      "category": "audit_log",
+      "action": "log_cleared",
+      "outcome": "success",
+      "synthetic": false,
+      "source": {
+        "collector": "eventlog",
+        "channel": "Security",
+        "provider": "Microsoft-Windows-Eventlog",
+        "code": "1102",
+        "record_id": 41016
+      },
+      "actor": {
+        "name": "alice",
+        "domain": "DESKTOP-01",
+        "sid": "S-1-5-21-1004336348-1177238915-682003330-1001",
+        "logon_id": "0x3e7a1"
+      }
+    },
+    {
+      "event_id": "2133c306-85e9-50d1-b1fc-9157be4e69df",
+      "occurred_at": "2026-12-26T09:49:34.123456Z",
+      "category": "audit_log",
+      "action": "log_cleared",
+      "outcome": "success",
+      "synthetic": false,
+      "source": {
+        "collector": "eventlog",
+        "channel": "System",
+        "provider": "Microsoft-Windows-Eventlog",
+        "code": "104",
+        "record_id": 41017
+      },
+      "actor": {
+        "name": "alice",
+        "domain": "DESKTOP-01"
+      }
+    }
+  ]
+}

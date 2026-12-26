@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "batch_id": "0198f3a2-0000-7000-8000-000000000014",
+  "sent_at": "2026-12-26T10:00:00Z",
+  "events": [
+    {
+      "event_id": "e1c96522-ea17-5306-bce0-984e37e275f6",
+      "occurred_at": "2026-12-26T09:53:00.123456Z",
+      "category": "service",
+      "action": "service_installed",
+      "outcome": "success",
+      "synthetic": false,
+      "source": {
+        "collector": "eventlog",
+        "channel": "System",
+        "provider": "Service Control Manager",
+        "code": "7045",
+        "record_id": 41021
+      },
+      "service": {
+        "name": "Bad\u0000Name",
+        "path": "C:\\Windows\\System32\\bad.exe"
+      }
+    }
+  ]
+}

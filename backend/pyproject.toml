@@ -1,0 +1,87 @@
+[project]
+name = "threatlens-backend"
+version = "0.1.0"
+description = "ThreatLens API, worker and detection pipeline"
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    # API and worker
+    "fastapi==0.168.5",
+    "starlette==1.11.2",
+    "uvicorn==0.58.0",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "sqlalchemy==2.1.10",
+    "psycopg==3.3.11",
+    "psycopg-binary==3.3.11",
+    "alembic==1.20.1",
+    "pwdlib[argon2]==0.4.2",
+    "pyjwt==2.15.1",
+    "limits==5.8.0",
+    "structlog==26.1.0",
+    # Detection and ML
+    "scikit-learn==1.10.0",
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+    "skops==0.16.0",
+    "PyYAML==6.0.5",
+]
+
+[dependency-groups]
+dev = [
+    "ruff==0.17.8",
+    "mypy==2.5.0",
+    "pytest==9.2.0",
+    "httpx2==2.18.2",
+    "schemathesis==4.36.5",
+    "pip-audit==2.10.1",
+    # Rule cross-checks only; never imported by app/
+    "pysigma==2.5.0",
+    "rsigma==0.31.0",
+    "evtx==0.19.0",
+]
+# Offline evaluation in ml/ only; never imported by app/
+eval = ["pandas==3.1.2"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "S", "C4", "SIM", "RUF", "TID251"]
+# TC is disabled on purpose. Pydantic, FastAPI and SQLAlchemy Mapped[] read annotations at
+# runtime, so moving an import under TYPE_CHECKING breaks them (PEP 649/749).
+ignore = ["TC"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = [
+    "fastapi.Depends",
+    "fastapi.Query",
+    "fastapi.Path",
+    "fastapi.Header",
+    "fastapi.Security",
+]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"__future__.annotations".msg = "Breaks runtime annotations on Python 3.14."
+
+[tool.ruff.lint.isort]
+known-third-party = ["alembic"] # not the local alembic/ directory
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"] # pytest uses assert
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers --strict-config"
+xfail_strict = true

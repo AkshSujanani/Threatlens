@@ -16,7 +16,9 @@ export const ROUTES = {
   dashboard: '/dashboard',
   downloads: '/downloads',
   login: '/login',
-  signup: '/signup',
+  alerts: '/dashboard/alerts',
+  devices: '/dashboard/devices',
+  incidents: '/dashboard/incidents',
 } as const
 
 /**

@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "batch_id": "0198f3a2-0000-7000-8000-000000000012",
+  "sent_at": "2026-12-26T10:00:00Z",
+  "events": [
+    {
+      "event_id": "0198f3a1-0000-7000-8000-000000000001",
+      "occurred_at": "2026-12-26T09:51:00Z",
+      "category": "network",
+      "action": "connection_observed",
+      "outcome": "unknown",
+      "synthetic": false,
+      "source": {
+        "collector": "poll"
+      },
+      "process": {
+        "pid": 6188,
+        "name": "sync.exe",
+        "path": "C:\\Users\\Public\\sync.exe"
+      },
+      "src": {
+        "ip": "192.0.2.10",
+        "port": 50231
+      },
+      "dst": {
+        "ip": "198.51.100.23",
+        "port": 443
+      },
+      "network": {
+        "protocol": "tcp",
+        "direction": "outbound",
+        "state": "established"
+      }
+    }
+  ]
+}

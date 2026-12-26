@@ -92,11 +92,6 @@ export function Footer() {
                   Log In
                 </SmartLink>
               </li>
-              <li>
-                <SmartLink to={ROUTES.signup} className="tl-footer__link">
-                  Sign Up
-                </SmartLink>
-              </li>
             </ul>
           </div>
         </nav>

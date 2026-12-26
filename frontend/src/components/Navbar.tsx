@@ -202,11 +202,8 @@ export function Navbar() {
         </nav>
 
         <div className="tl-nav__actions">
-          <Link to={ROUTES.login} className="tl-btn tl-btn--sm tl-btn--ghost">
+          <Link to={ROUTES.login} className="tl-btn tl-btn--sm tl-btn--primary">
             Log In
-          </Link>
-          <Link to={ROUTES.signup} className="tl-btn tl-btn--sm tl-btn--primary">
-            Sign Up
           </Link>
         </div>
 
@@ -276,17 +273,10 @@ export function Navbar() {
           <div className="tl-sheet__actions">
             <Link
               to={ROUTES.login}
-              className="tl-btn tl-btn--secondary tl-btn--block"
-              onClick={closeAll}
-            >
-              Log In
-            </Link>
-            <Link
-              to={ROUTES.signup}
               className="tl-btn tl-btn--primary tl-btn--block"
               onClick={closeAll}
             >
-              Sign Up
+              Log In
             </Link>
           </div>
         </nav>

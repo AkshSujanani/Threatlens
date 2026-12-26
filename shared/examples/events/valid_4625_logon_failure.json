@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "batch_id": "0198f3a2-0000-7000-8000-000000000002",
+  "sent_at": "2026-12-26T10:00:00Z",
+  "events": [
+    {
+      "event_id": "9c567fc9-ebba-5f1b-859d-9267fe3e3f00",
+      "occurred_at": "2026-12-26T09:43:01.123456Z",
+      "category": "authentication",
+      "action": "logon",
+      "outcome": "failure",
+      "synthetic": false,
+      "source": {
+        "collector": "eventlog",
+        "channel": "Security",
+        "provider": "Microsoft-Windows-Security-Auditing",
+        "code": "4625",
+        "record_id": 41003
+      },
+      "target_user": {
+        "name": "alice",
+        "domain": "DESKTOP-01"
+      },
+      "auth": {
+        "logon_type": 3,
+        "status": "0xc000006d",
+        "sub_status": "0xc000006a"
+      },
+      "src": {
+        "ip": "192.0.2.44",
+        "port": 50122
+      }
+    },
+    {
+      "event_id": "11275cdb-e6c9-5591-9b51-23729e9341e0",
+      "occurred_at": "2026-12-26T09:43:04.123456Z",
+      "category": "authentication",
+      "action": "logon",
+      "outcome": "failure",
+      "synthetic": false,
+      "source": {
+        "collector": "eventlog",
+        "channel": "Security",
+        "provider": "Microsoft-Windows-Security-Auditing",
+        "code": "4625",
+        "record_id": 41004
+      },
+      "target_user": {
+        "name": "hash:9f2c4be17a60d3385b1e",
+        "domain": "DESKTOP-01"
+      },
+      "auth": {
+        "logon_type": 3,
+        "status": "0xc000006d",
+        "sub_status": "0xc0000064"
+      },
+      "src": {
+        "ip": "192.0.2.44",
+        "port": 50122
+      }
+    }
+  ]
+}

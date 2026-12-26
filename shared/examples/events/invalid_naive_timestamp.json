@@ -1,0 +1,68 @@
+{
+  "description": "occurred_at must carry a time zone.",
+  "device_kind": "endpoint",
+  "expected_rejection": {
+    "index": 1,
+    "event_id": "5cd4dd41-bbe4-543e-b26f-4ddd5a1235e9",
+    "code": "invalid_event"
+  },
+  "batch": {
+    "schema_version": "1.0",
+    "batch_id": "0198f3a2-0000-7000-8000-000000000016",
+    "sent_at": "2026-12-26T10:00:00Z",
+    "events": [
+      {
+        "event_id": "90feba87-cd60-58cf-b4f8-a292f9711c09",
+        "occurred_at": "2026-12-26T09:54:00.123456Z",
+        "category": "account",
+        "action": "user_created",
+        "outcome": "success",
+        "synthetic": false,
+        "source": {
+          "collector": "eventlog",
+          "channel": "Security",
+          "provider": "Microsoft-Windows-Security-Auditing",
+          "code": "4720",
+          "record_id": 41025
+        },
+        "actor": {
+          "name": "alice",
+          "domain": "DESKTOP-01",
+          "sid": "S-1-5-21-1004336348-1177238915-682003330-1001",
+          "logon_id": "0x3e7a1"
+        },
+        "target_user": {
+          "name": "svc_backup",
+          "domain": "DESKTOP-01",
+          "sid": "S-1-5-21-1004336348-1177238915-682003330-1105"
+        }
+      },
+      {
+        "event_id": "5cd4dd41-bbe4-543e-b26f-4ddd5a1235e9",
+        "occurred_at": "2026-12-26T09:54:00",
+        "category": "account",
+        "action": "user_created",
+        "outcome": "success",
+        "synthetic": false,
+        "source": {
+          "collector": "eventlog",
+          "channel": "Security",
+          "provider": "Microsoft-Windows-Security-Auditing",
+          "code": "4720",
+          "record_id": 41024
+        },
+        "actor": {
+          "name": "alice",
+          "domain": "DESKTOP-01",
+          "sid": "S-1-5-21-1004336348-1177238915-682003330-1001",
+          "logon_id": "0x3e7a1"
+        },
+        "target_user": {
+          "name": "svc_backup",
+          "domain": "DESKTOP-01",
+          "sid": "S-1-5-21-1004336348-1177238915-682003330-1105"
+        }
+      }
+    ]
+  }
+}

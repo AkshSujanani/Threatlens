@@ -23,17 +23,14 @@ export function CTA() {
           </h2>
 
           <p className="tl-cta__lead">
-            Create an account to set up monitored assets and review findings, or sign in to
-            an existing workspace.
+            Sign in to review findings from your monitored assets. Accounts are created by an
+            administrator.
           </p>
 
           <div className="tl-cta__actions">
-            <Link to={ROUTES.signup} className="tl-btn tl-btn--lg tl-btn--primary">
-              Create Account
-              <Icon name="arrow-right" size={17} />
-            </Link>
-            <Link to={ROUTES.login} className="tl-btn tl-btn--lg tl-btn--secondary">
+            <Link to={ROUTES.login} className="tl-btn tl-btn--lg tl-btn--primary">
               Log In
+              <Icon name="arrow-right" size={17} />
             </Link>
           </div>
         </div>

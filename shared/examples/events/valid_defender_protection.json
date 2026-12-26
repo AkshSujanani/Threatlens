@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "batch_id": "0198f3a2-0000-7000-8000-000000000011",
+  "sent_at": "2026-12-26T10:00:00Z",
+  "events": [
+    {
+      "event_id": "c4185cce-7fa6-5ed5-9fd6-a58c6e019f21",
+      "occurred_at": "2026-12-26T09:50:02.123456Z",
+      "category": "security_control",
+      "action": "protection_disabled",
+      "outcome": "success",
+      "synthetic": false,
+      "source": {
+        "collector": "eventlog",
+        "channel": "Microsoft-Windows-Windows Defender/Operational",
+        "provider": "Microsoft-Windows-Windows Defender",
+        "code": "5001",
+        "record_id": 41018
+      },
+      "control": {
+        "product": "Microsoft Defender Antivirus",
+        "setting": "real_time_protection",
+        "new_value": "disabled"
+      }
+    },
+    {
+      "event_id": "735dba60-56f3-55d3-9b8e-a37bb830de7e",
+      "occurred_at": "2026-12-26T09:50:05.123456Z",
+      "category": "security_control",
+      "action": "config_changed",
+      "outcome": "success",
+      "synthetic": false,
+      "source": {
+        "collector": "eventlog",
+        "channel": "Microsoft-Windows-Windows Defender/Operational",
+        "provider": "Microsoft-Windows-Windows Defender",
+        "code": "5007",
+        "record_id": 41019
+      },
+      "control": {
+        "product": "Microsoft Defender Antivirus",
+        "setting": "HKLM\\SOFTWARE\\Microsoft\\Windows Defender\\Exclusions\\Paths\\C:\\Temp",
+        "new_value": "0x0"
+      }
+    },
+    {
+      "event_id": "44207a77-cb2f-54e3-8a8e-27fe7c6fc8dc",
+      "occurred_at": "2026-12-26T09:50:40.123456Z",
+      "category": "security_control",
+      "action": "malware_detected",
+      "outcome": "unknown",
+      "synthetic": false,
+      "source": {
+        "collector": "eventlog",
+        "channel": "Microsoft-Windows-Windows Defender/Operational",
+        "provider": "Microsoft-Windows-Windows Defender",
+        "code": "1116",
+        "record_id": 41020
+      },
+      "control": {
+        "product": "Microsoft Defender Antivirus",
+        "threat_name": "Virus:DOS/EICAR_Test_File"
+      }
+    }
+  ]
+}

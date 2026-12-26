@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "batch_id": "0198f3a2-0000-7000-8000-000000000007",
+  "sent_at": "2026-12-26T10:00:00Z",
+  "events": [
+    {
+      "event_id": "099020b7-39a3-5d09-ad8b-4870e13f167a",
+      "occurred_at": "2026-12-26T09:47:15.123456Z",
+      "category": "audit_log",
+      "action": "audit_policy_changed",
+      "outcome": "success",
+      "synthetic": false,
+      "source": {
+        "collector": "eventlog",
+        "channel": "Security",
+        "provider": "Microsoft-Windows-Security-Auditing",
+        "code": "4719",
+        "record_id": 41013
+      },
+      "actor": {
+        "name": "alice",
+        "domain": "DESKTOP-01",
+        "sid": "S-1-5-21-1004336348-1177238915-682003330-1001",
+        "logon_id": "0x3e7a1"
+      },
+      "control": {
+        "product": "Windows audit policy",
+        "setting": "{0CCE9215-69AE-11D9-BED3-505054503030}",
+        "new_value": "Success removed"
+      }
+    }
+  ]
+}

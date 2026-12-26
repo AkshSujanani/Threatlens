@@ -33,7 +33,7 @@ export function Hero() {
           </p>
 
           <div className="tl-hero__actions">
-            <Link to={ROUTES.signup} className="tl-btn tl-btn--lg tl-btn--primary">
+            <Link to={ROUTES.login} className="tl-btn tl-btn--lg tl-btn--primary">
               Get Started
               <Icon name="arrow-right" size={17} />
             </Link>
