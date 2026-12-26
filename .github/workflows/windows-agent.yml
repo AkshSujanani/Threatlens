@@ -1,0 +1,185 @@
+name: Windows Agent
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "agents/windows/**"
+      - "shared/examples/events/**"
+      - ".github/workflows/windows-agent.yml"
+  pull_request:
+    paths:
+      - "agents/windows/**"
+      - "shared/examples/events/**"
+      - ".github/workflows/windows-agent.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.14.0"
+
+# Actions are pinned to full 40-character commit SHAs. Comments record the release tag.
+jobs:
+  agent-linux:
+    name: Linux checks, win32 mypy, and contract validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: agents/windows
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: uv sync --locked
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - name: Ruff security rules
+        run: uv run ruff check --select S .
+      - name: Mypy with win32 target
+        run: uv run mypy --platform win32 --python-version 3.14 src tests
+      - name: Pytest (including golden contract example checks)
+        run: uv run pytest
+
+  agent-windows:
+    name: Windows collector smoke test and PyInstaller onedir build
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: agents/windows
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: uv sync --locked
+      - name: Assert SQLite version (single-writer WAL mitigation)
+        shell: pwsh
+        run: |
+          uv run python -c "import sqlite3, sys; print('Python:', sys.version); print('SQLite:', sqlite3.sqlite_version); assert sqlite3.sqlite_version_info >= (3, 44, 0)"
+      - name: Enable reversible audit policy GUIDs
+        shell: pwsh
+        run: ./scripts/setup-audit-policy.ps1
+      - name: Capture safe test events and run collector smoke test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $outDir = Join-Path $env:RUNNER_TEMP "tl-xml-fixtures"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          $testUser = "tl_ci_smoke"
+          $testTask = "TL_CI_Smoke"
+          $testSvc = "TL_CI_Smoke"
+          $tempPw = -join ((48..57 + 65..90 + 97..122) | Get-Random -Count 20 | ForEach-Object { [char]$_ })
+          $bookmarkDir = Join-Path $env:RUNNER_TEMP "tl-bm"
+          New-Item -ItemType Directory -Force -Path $bookmarkDir | Out-Null
+          $startTime = (Get-Date).ToUniversalTime()
+          try {
+            # 4720: create throwaway local account
+            $secPw = ConvertTo-SecureString $tempPw -AsPlainText -Force
+            New-LocalUser -Name $testUser -Password $secPw -Description "ThreatLens CI smoke test" | Out-Null
+
+            # 4625 x12: safe failed logon attempts against localhost
+            for ($i = 0; $i -lt 12; $i++) {
+              cmd.exe /c "net use \\127.0.0.1\IPC$ wrong-ci-pass-$i /user:$testUser >nul 2>&1" | Out-Null
+            }
+
+            # 4698: scheduled task (never run)
+            schtasks /create /tn $testTask /tr "C:\Windows\System32\cmd.exe /c exit 0" /sc once /st 23:59 /f | Out-Null
+
+            # 7045: service creation (never started)
+            sc.exe create $testSvc binPath= "C:\Windows\System32\cmd.exe /c exit 0" start= demand | Out-Null
+
+            Start-Sleep -Seconds 3
+
+            # Export XML fixtures for CI inspection
+            $secIds = @(4625, 4698, 4720)
+            foreach ($id in $secIds) {
+              $xpath = "*[System[(EventID=$id) and TimeCreated[@SystemTime>='$($startTime.ToString('o'))']]]"
+              $xmlPath = Join-Path $outDir "security_$id.xml"
+              wevtutil qe Security /q:"$xpath" /f:xml /c:20 | Out-File -FilePath $xmlPath -Encoding utf8
+            }
+            $sysXpath = "*[System[(EventID=7045) and TimeCreated[@SystemTime>='$($startTime.ToString('o'))']]]"
+            wevtutil qe System /q:"$sysXpath" /f:xml /c:10 | Out-File -FilePath (Join-Path $outDir "system_7045.xml") -Encoding utf8
+
+            # Sanitize hostnames/SIDs/usernames before artifact upload
+            Get-ChildItem $outDir -Filter "*.xml" | ForEach-Object {
+              $content = Get-Content $_.FullName -Raw
+              if ($content) {
+                $content = $content -replace [regex]::Escape($env:COMPUTERNAME), "CI-HOST"
+                $content = $content -replace "S-1-5-21-\d+-\d+-\d+-(\d+)", 'S-1-5-21-0-0-0-$1'
+                $content = $content -replace [regex]::Escape($testUser), "tl_smoke_user"
+                Set-Content -Path $_.FullName -Value $content -Encoding utf8
+              }
+            }
+
+            # Verify ThreatLens pure normalizer parses all 4 captured event IDs
+            $pyScript = @'
+          import pathlib, re, sys
+          from uuid import UUID
+          from threatlens_agent.normalize import normalize_xml
+
+          out_dir = pathlib.Path(sys.argv[1])
+          device_id = UUID("0198f3a0-0000-7000-8000-000000000099")
+          seen_codes = set()
+          for xml_file in sorted(out_dir.glob("*.xml")):
+              text = xml_file.read_text(encoding="utf-8-sig", errors="replace")
+              channel = "System" if xml_file.name.startswith("system_") else "Security"
+              for match in re.finditer(r"<Event\b.*?</Event>", text, re.DOTALL):
+                  ev = normalize_xml(
+                      match.group(0),
+                      device_id=device_id,
+                      channel=channel,
+                      hash_secret=b"ci-smoke-secret-0123456789abcdef",
+                  )
+                  if ev and ev.source.code:
+                      seen_codes.add(ev.source.code)
+          print("Normalized event codes:", sorted(seen_codes))
+          missing = {"4625", "4698", "4720", "7045"} - seen_codes
+          assert not missing, f"Missing expected event IDs: {sorted(missing)}"
+          '@
+            $pyScript | uv run python - "$outDir"
+          } finally {
+            schtasks /delete /tn $testTask /f 2>$null | Out-Null
+            sc.exe delete $testSvc 2>$null | Out-Null
+            Remove-LocalUser -Name $testUser -ErrorAction SilentlyContinue
+            ./scripts/restore-audit-policy.ps1
+          }
+      - name: Upload sanitized XML fixtures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-ci-xml-fixtures
+          path: ${{ runner.temp }}/tl-xml-fixtures/*.xml
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Build PyInstaller onedir bundle and SHA-256 checksum
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          uv run pyinstaller --noconfirm --clean --onedir --name threatlens-agent src/threatlens_agent/__main__.py
+          $zipPath = "dist/threatlens-agent-win-x64.zip"
+          if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+          Compress-Archive -Path "dist/threatlens-agent/*" -DestinationPath $zipPath -CompressionLevel Optimal
+          $hash = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  threatlens-agent-win-x64.zip" | Set-Content -Path "dist/threatlens-agent-win-x64.zip.sha256" -Encoding ascii
+          Get-Content "dist/threatlens-agent-win-x64.zip.sha256"
+      - name: Upload PyInstaller onedir artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: threatlens-agent-windows-onedir
+          path: |
+            agents/windows/dist/threatlens-agent-win-x64.zip
+            agents/windows/dist/threatlens-agent-win-x64.zip.sha256
+          retention-days: 30

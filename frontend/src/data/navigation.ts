@@ -27,7 +27,7 @@ export const PLATFORM_MENU: PlatformItem[] = [
   {
     id: 'dashboard',
     label: 'Dashboard',
-    description: 'Findings, assets, scans and system status',
+    description: 'Alerts, devices, incidents, scans (planned) and status',
     href: ROUTES.dashboard,
     icon: 'dashboard',
   },

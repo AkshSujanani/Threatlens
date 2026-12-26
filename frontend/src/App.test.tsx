@@ -1,27 +1,21 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import App from './App'
-
-// jsdom has neither of these.
-beforeAll(() => {
-  vi.stubGlobal('scrollTo', vi.fn())
-  vi.stubGlobal(
-    'IntersectionObserver',
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  )
-})
-afterEach(cleanup)
+import { DEMO_USERS } from './mocks/fixtures'
+import { setMockUser } from './mocks/handlers'
 
 function open(path: string) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
   )
 }
 
@@ -31,13 +25,18 @@ describe('routes', () => {
   it.each([
     ['/dashboard', 'ThreatLens Dashboard'],
     ['/dashboard/alerts', 'Alerts'],
-    ['/dashboard/alerts/42', 'Alert detail'],
+    ['/dashboard/alerts/0198f3a5-0000-7000-8000-000000000001', 'Brute force followed by success'],
     ['/dashboard/devices', 'Devices'],
     ['/dashboard/incidents', 'Incidents'],
-    ['/dashboard/incidents/42', 'Incident detail'],
-  ])('%s renders inside the app shell', async (path, title) => {
+    [
+      '/dashboard/incidents/0198f3a6-0000-7000-8000-000000000001',
+      'Incident #101',
+    ],
+  ])('%s renders inside the app shell when authenticated', async (path, title) => {
+    setMockUser(DEMO_USERS.analyst)
     open(path)
-    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(title)
+    const heading = await screen.findByRole('heading', { level: 1 })
+    expect(heading.textContent).toContain(title)
     expect(dashboardNav()).not.toBeNull()
     expect(screen.queryByRole('contentinfo')).toBeNull()
   })

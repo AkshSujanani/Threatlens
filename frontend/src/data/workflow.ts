@@ -79,9 +79,9 @@ export const pipelineStages: PipelineStage[] = [
   },
   {
     id: 'collection',
-    label: 'Security Collection / Scan',
-    detail: 'An agent or scheduled scan gathers supported security information.',
-    note: 'agent · scan job',
+    label: 'Security Collection / Scans (Planned)',
+    detail: 'An endpoint agent gathers supported events; scheduled scans are planned.',
+    note: 'agent · scans (planned)',
     kind: 'process',
   },
   {

@@ -1,0 +1,62 @@
+[build-system]
+requires = ["hatchling>=1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "threatlens-agent"
+version = "0.1.0"
+description = "ThreatLens v0.1 Windows endpoint agent and deterministic event simulator"
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "pywin32==312; sys_platform == 'win32'",
+    "psutil==7.2.2",
+    "httpx2==2.18.2",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "defusedxml==0.7.1",
+]
+
+[project.scripts]
+threatlens-agent = "threatlens_agent.cli:main"
+
+[dependency-groups]
+dev = [
+    "pyinstaller==6.22.3",
+    "types-pywin32==312.0.0.20261224",
+    "types-psutil",
+    "types-defusedxml",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+    "mypy==2.5.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/threatlens_agent", "src/threatlens_sim"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "S", "C4", "SIM", "RUF", "TID251"]
+# TC is disabled on purpose to keep runtime annotations intact on Python 3.14 (PEP 649/749).
+ignore = ["TC"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"__future__.annotations".msg = "Breaks runtime annotations on Python 3.14."
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S108"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+mypy_path = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+xfail_strict = true

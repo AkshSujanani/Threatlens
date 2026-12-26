@@ -51,25 +51,25 @@ export const features: Feature[] = [
   },
   {
     id: 'attack-path-analysis',
-    title: 'Attack-Path Analysis',
+    title: 'Attack-Path Analysis (Planned)',
     description:
-      'Show evidence-backed relationships between assets and findings, and the possible security paths those relationships imply.',
+      'Planned: show evidence-backed relationships between assets and findings, and the possible security paths those relationships imply.',
     icon: 'graph',
-    tags: ['Relationships', 'Evidence-backed'],
+    tags: ['Planned', 'Relationships'],
   },
   {
     id: 'automation',
     title: 'Automation',
     description:
-      'Support scheduled security jobs and recurring monitoring so collection and analysis keep running without manual steps.',
+      'Support continuous monitoring and planned scheduled security scans so collection and analysis keep running without manual steps.',
     icon: 'clock',
-    tags: ['Scheduled jobs', 'Recurring scans'],
+    tags: ['Scheduled jobs', 'Scans (Planned)'],
   },
   {
     id: 'dashboard',
     title: 'Dashboard',
     description:
-      'Present findings, assets, scans, security information and system status clearly in one central interface.',
+      'Present alerts, devices, incidents, risk scores, and system status clearly in one central interface. Scans are planned.',
     icon: 'grid',
     tags: ['Central view', 'System status'],
   },
