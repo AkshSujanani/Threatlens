@@ -1,0 +1,16 @@
+{"line":1,"scenario":"brute_force_success","malicious":true,"expected_rule":"TL-AUTH-001"}
+{"line":2,"scenario":"brute_force_success","malicious":true,"expected_rule":"TL-AUTH-001"}
+{"line":3,"scenario":"brute_force_success","malicious":true,"expected_rule":"TL-AUTH-001"}
+{"line":4,"scenario":"brute_force_success","malicious":true,"expected_rule":"TL-AUTH-001"}
+{"line":5,"scenario":"brute_force_success","malicious":true,"expected_rule":"TL-AUTH-001"}
+{"line":6,"scenario":"brute_force_success","malicious":true,"expected_rule":"TL-AUTH-001"}
+{"line":7,"scenario":"brute_force_success","malicious":true,"expected_rule":"TL-AUTH-001"}
+{"line":8,"scenario":"brute_force_success","malicious":true,"expected_rule":"TL-AUTH-001"}
+{"line":9,"scenario":"brute_force_success","malicious":true,"expected_rule":"TL-AUTH-001"}
+{"line":10,"scenario":"brute_force_success","malicious":true,"expected_rule":"TL-AUTH-001"}
+{"line":11,"scenario":"brute_force_success","malicious":true,"expected_rule":"TL-AUTH-001"}
+{"line":12,"scenario":"brute_force_success","malicious":true,"expected_rule":"TL-AUTH-001"}
+{"line":13,"scenario":"brute_force_success","malicious":true,"expected_rule":"TL-AUTH-001"}
+{"line":14,"scenario":"brute_force_success","malicious":true,"expected_rule":"TL-AUTH-001"}
+{"line":15,"scenario":"brute_force_success","malicious":true,"expected_rule":"TL-AUTH-001"}
+{"line":16,"scenario":"brute_force_success","malicious":true,"expected_rule":"TL-AUTH-003"}

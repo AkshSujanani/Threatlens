@@ -29,7 +29,7 @@ export function DashboardPreview() {
             kicker="Dashboard"
             title="One place to review what was found"
             id="tl-dash-title"
-            lead="Findings, risk levels, assets, scan status, activity, alerts and attack paths in a single interface."
+            lead="Alerts, risk levels, devices, incidents, activity — with scans and attack paths planned."
           />
           <Link to={ROUTES.dashboard} className="tl-btn tl-btn--lg tl-btn--primary">
             <Icon name="dashboard" size={18} />
@@ -119,6 +119,7 @@ export function DashboardPreview() {
               <article className="tl-dash__card tl-dash__card--scans">
                 <header className="tl-dash__card-head">
                   <h3>Scan Status</h3>
+                  <span className="tl-pill tl-pill--muted">Planned</span>
                 </header>
                 <ul className="tl-dash__scans">
                   {sampleScans.map((scan) => (
@@ -186,7 +187,7 @@ export function DashboardPreview() {
               <article className="tl-dash__card tl-dash__card--paths">
                 <header className="tl-dash__card-head">
                   <h3>Attack Paths</h3>
-                  <span className="tl-dash__card-meta">evidence-backed</span>
+                  <span className="tl-pill tl-pill--muted">Planned</span>
                 </header>
                 <ol className="tl-dash__path">
                   {sampleAttackPath.map((node, index) => (

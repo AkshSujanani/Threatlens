@@ -1,0 +1,4 @@
+{"line":1,"scenario":"persistence","malicious":true,"expected_rule":"TL-ACCT-001"}
+{"line":2,"scenario":"persistence","malicious":true,"expected_rule":"TL-ACCT-002"}
+{"line":3,"scenario":"persistence","malicious":true,"expected_rule":"TL-TASK-001"}
+{"line":4,"scenario":"persistence","malicious":true,"expected_rule":"TL-SVC-001"}

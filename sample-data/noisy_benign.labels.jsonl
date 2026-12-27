@@ -1,0 +1,10 @@
+{"line":1,"scenario":"noisy_benign","malicious":false,"expected_rule":null}
+{"line":2,"scenario":"noisy_benign","malicious":false,"expected_rule":null}
+{"line":3,"scenario":"noisy_benign","malicious":false,"expected_rule":null}
+{"line":4,"scenario":"noisy_benign","malicious":false,"expected_rule":null}
+{"line":5,"scenario":"noisy_benign","malicious":false,"expected_rule":null}
+{"line":6,"scenario":"noisy_benign","malicious":false,"expected_rule":null}
+{"line":7,"scenario":"noisy_benign","malicious":false,"expected_rule":null}
+{"line":8,"scenario":"noisy_benign","malicious":false,"expected_rule":null}
+{"line":9,"scenario":"noisy_benign","malicious":false,"expected_rule":null}
+{"line":10,"scenario":"noisy_benign","malicious":false,"expected_rule":null}

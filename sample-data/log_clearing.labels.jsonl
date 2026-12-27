@@ -1,0 +1,3 @@
+{"line":1,"scenario":"log_clearing","malicious":true,"expected_rule":"TL-LOG-001"}
+{"line":2,"scenario":"log_clearing","malicious":true,"expected_rule":"TL-LOG-001"}
+{"line":3,"scenario":"log_clearing","malicious":true,"expected_rule":null}
