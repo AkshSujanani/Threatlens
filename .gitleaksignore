@@ -1,0 +1,6 @@
+# Synthetic test fixtures in agents/windows/tests/ (verified non-secrets).
+# Pinning exact fingerprints keeps gitleaks active for any new findings in these files.
+ef055eaa4648361e8b792ffdd08a2e6cbab926a6:agents/windows/tests/test_normalize.py:generic-api-key:135
+ef055eaa4648361e8b792ffdd08a2e6cbab926a6:agents/windows/tests/test_redact.py:curl-auth-header:26
+ef055eaa4648361e8b792ffdd08a2e6cbab926a6:agents/windows/tests/test_redact.py:generic-api-key:30
+ef055eaa4648361e8b792ffdd08a2e6cbab926a6:agents/windows/tests/test_redact.py:generic-api-key:31
