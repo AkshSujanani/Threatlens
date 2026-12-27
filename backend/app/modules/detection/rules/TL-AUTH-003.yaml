@@ -1,0 +1,13 @@
+id: TL-AUTH-003
+title: Successful logon after repeated failures
+category: authentication
+level: high
+confidence: 0.85
+attack: [T1110, T1078]
+entity: [target_user.name]
+selections:
+  selection:
+    source.code: "4624"
+    auth.logon_type: [2, 3, 7, 10, 11]
+condition: selection
+correlation: {type: temporal_ordered, follows: TL-AUTH-001, minutes: 15, generate: true}

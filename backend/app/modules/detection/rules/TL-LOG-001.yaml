@@ -1,0 +1,11 @@
+id: TL-LOG-001
+title: Event log cleared
+category: audit_log
+level: high
+confidence: 0.95
+attack: [T1685.005]
+entity: []
+selections:
+  security: {source.code: "1102"}
+  system: {source.code: "104", source.channel: System}
+condition: security or system

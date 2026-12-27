@@ -1,0 +1,10 @@
+id: TL-ACCT-001
+title: Local account created
+category: account
+level: medium
+confidence: 0.7
+attack: [T1136.001]
+entity: [target_user.sid]
+selections:
+  selection: {source.code: "4720"}
+condition: selection

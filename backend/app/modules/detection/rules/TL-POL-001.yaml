@@ -1,0 +1,10 @@
+id: TL-POL-001
+title: Audit policy changed
+category: audit_log
+level: high
+confidence: 0.9
+attack: [T1685.001]
+entity: [control.setting]
+selections:
+  selection: {source.code: "4719"}
+condition: selection

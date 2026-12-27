@@ -1,0 +1,12 @@
+id: TL-DEF-001
+title: Defender protection disabled
+category: security_control
+level: high
+confidence: 0.9
+attack: [T1685]
+entity: [control.setting]
+selections:
+  selection:
+    source.code: ["5001", "5010", "5012"]
+    source.channel: Microsoft-Windows-Windows Defender/Operational
+condition: selection

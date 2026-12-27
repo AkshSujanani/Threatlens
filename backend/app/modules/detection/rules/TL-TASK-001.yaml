@@ -1,0 +1,22 @@
+id: TL-TASK-001
+title: Suspicious scheduled task
+category: scheduled_task
+level: medium
+confidence: 0.7
+attack: [T1053.005]
+entity: [task.name]
+selections:
+  selection:
+    source.code: "4698"
+    task.command|contains:
+      - '\Temp\'
+      - '\Users\'
+      - '\AppData\'
+      - '\ProgramData\'
+      - powershell.exe
+      - pwsh.exe
+      - wscript.exe
+      - cscript.exe
+      - cmd.exe
+      - mshta.exe
+condition: selection

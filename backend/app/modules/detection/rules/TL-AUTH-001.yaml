@@ -1,0 +1,11 @@
+id: TL-AUTH-001
+title: Repeated failed logons
+category: authentication
+level: medium
+confidence: 0.8
+attack: [T1110.001]
+entity: [target_user.name]
+selections:
+  selection: {source.code: "4625"}
+condition: selection
+correlation: {type: event_count, threshold: 10, minutes: 5, generate: true}

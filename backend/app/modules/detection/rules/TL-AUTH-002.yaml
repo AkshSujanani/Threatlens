@@ -1,0 +1,11 @@
+id: TL-AUTH-002
+title: Password spraying
+category: authentication
+level: high
+confidence: 0.75
+attack: [T1110.003]
+entity: [src.ip]
+selections:
+  selection: {source.code: "4625"}
+condition: selection
+correlation: {type: value_count, threshold: 5, distinct: target_user.name, minutes: 10}

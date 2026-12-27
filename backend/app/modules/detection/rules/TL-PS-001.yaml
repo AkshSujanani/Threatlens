@@ -1,0 +1,13 @@
+id: TL-PS-001
+title: Encoded PowerShell command
+category: process
+level: high
+confidence: 0.85
+attack: [T1059.001, T1027.010]
+entity: [actor.sid]
+selections:
+  selection:
+    source.code: "4688"
+    process.name: [powershell.exe, pwsh.exe, powershell, pwsh]
+    process.encoded_command: true
+condition: selection

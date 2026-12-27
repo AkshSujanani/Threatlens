@@ -1,0 +1,12 @@
+id: TL-PROC-001
+title: Process started from Temp or Public
+category: process
+level: medium
+confidence: 0.5
+attack: [T1204.002]
+entity: [process.path]
+selections:
+  selection:
+    source.code: "4688"
+    process.path|contains: ['\Temp\', '\Users\Public\']
+condition: selection
