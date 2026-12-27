@@ -1,0 +1,22 @@
+id: TL-SVC-001
+title: Suspicious service installation
+category: service
+level: high
+confidence: 0.8
+attack: [T1543.003]
+entity: [service.name, service.path]
+selections:
+  selection:
+    source.code: ["7045", "4697"]
+    service.path|contains:
+      - '\Temp\'
+      - '\Users\'
+      - '\AppData\'
+      - '\ProgramData\'
+      - powershell.exe
+      - pwsh.exe
+      - wscript.exe
+      - cscript.exe
+      - cmd.exe
+      - mshta.exe
+condition: selection

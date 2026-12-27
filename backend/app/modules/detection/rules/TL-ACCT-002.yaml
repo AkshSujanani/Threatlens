@@ -1,0 +1,10 @@
+id: TL-ACCT-002
+title: Member added to local Administrators
+category: account
+level: high
+confidence: 0.85
+attack: [T1098.007]
+entity: [target_user.sid]
+selections:
+  selection: {source.code: "4732", group.sid: S-1-5-32-544}
+condition: selection
