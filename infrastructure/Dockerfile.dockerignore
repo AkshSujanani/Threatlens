@@ -1,0 +1,10 @@
+# Only what the image copies. A new file in backend/ stays out until it is listed here.
+*
+!pyproject.toml
+!uv.lock
+!.python-version
+!alembic.ini
+!alembic
+!app
+**/__pycache__
+**/*.py[cod]

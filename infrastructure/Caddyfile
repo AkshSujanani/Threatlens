@@ -1,0 +1,36 @@
+{
+	# Only port 443 is published, so there is nothing to redirect from port 80.
+	auto_https disable_redirects
+	admin off
+}
+
+{$THREATLENS_HOST:localhost} {
+	# Caddy's own CA (R42). Agents get its root certificate through --ca-file.
+	tls internal
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		# React writes style attributes, so inline styles stay allowed. Inline scripts do not.
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		-Server
+	}
+
+	# No compression here: these responses mix secrets with text that others can influence.
+	handle /api/* {
+		header Cache-Control "no-store"
+		# Slightly above the API's largest limit, so the API answers with its own 413.
+		request_body {
+			max_size 2MB
+		}
+		reverse_proxy api:8000
+	}
+
+	handle {
+		root * /srv/web
+		encode zstd gzip
+		try_files {path} /index.html
+		file_server
+	}
+}

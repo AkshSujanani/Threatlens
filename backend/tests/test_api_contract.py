@@ -1,5 +1,9 @@
-"""Shape of the frozen HTTP contract: stubs, errors, body limits and generated-client rules."""
+"""Shape of the frozen HTTP contract: access, errors, body limits and generated-client rules.
 
+These tests need no database. tests/core/test_route_matrix.py sends REQUESTS to the real one.
+"""
+
+from collections.abc import Iterator
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -9,6 +13,9 @@ from pydantic import BaseModel, SecretStr
 
 from app.contracts.enums import Role
 from app.contracts.ingest import MAX_BATCH_BODY_BYTES
+from app.core.config import get_settings
+from app.core.csrf import CSRF_HEADER
+from app.core.permissions import PUBLIC_ROUTES
 from app.core.security import CurrentUser, current_user
 from app.core.setup import ThreatLensApi, configure_app
 from app.main import DEFAULT_MAX_BODY_SIZE, app, create_app
@@ -57,9 +64,22 @@ REQUESTS: list[tuple[str, str, Any]] = [
 ]
 
 
+ORIGIN = "https://threatlens.test"
+CSRF_HEADERS = {CSRF_HEADER: "1", "Origin": ORIGIN}
+
+
+@pytest.fixture(autouse=True)
+def _settings(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    monkeypatch.setenv("JWT_SECRET", "test-only " * 4)
+    monkeypatch.setenv("ALLOWED_ORIGINS", ORIGIN)
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
 @pytest.fixture
 def client() -> TestClient:
-    return TestClient(app, raise_server_exceptions=False)
+    return TestClient(app, headers=CSRF_HEADERS, raise_server_exceptions=False)
 
 
 def assert_error(response: Any, status: int, code: str) -> dict[str, Any]:
@@ -72,15 +92,17 @@ def assert_error(response: Any, status: int, code: str) -> dict[str, Any]:
 
 
 @pytest.mark.parametrize(("method", "path", "body"), REQUESTS)
-def test_stub_accepts_a_valid_request_and_returns_501(
+def test_routes_that_are_not_public_need_credentials(
     client: TestClient, method: str, path: str, body: Any
 ) -> None:
+    if (method, f"/api/v1{path}") in PUBLIC_ROUTES:
+        return
     response = client.request(method, f"/api/v1{path}", json=body)
-    error = assert_error(response, 501, "not_implemented")
-    assert error["errors"] == []
+    code = "invalid_credential" if path.startswith("/agent/") else "not_authenticated"
+    assert_error(response, 401, code)
 
 
-def test_every_operation_has_a_stub_request() -> None:
+def test_every_operation_has_a_request() -> None:
     operations = sum(len(methods) for methods in app.openapi()["paths"].values())
     assert operations == len(REQUESTS)
 
@@ -92,7 +114,7 @@ def signed_in() -> TestClient:
     local.dependency_overrides[current_user] = lambda: CurrentUser(
         id=uuid4(), email="admin@example.com", role=Role.ADMINISTRATOR, session_id=uuid4()
     )
-    return TestClient(local)
+    return TestClient(local, headers=CSRF_HEADERS)
 
 
 @pytest.mark.parametrize(
@@ -116,11 +138,6 @@ def test_bad_input_is_a_422(signed_in: TestClient, method: str, path: str, body:
         signed_in.request(method, f"/api/v1{path}", json=body), 422, "validation_error"
     )
     assert error["errors"]
-
-
-def test_owner_can_be_cleared_with_null(signed_in: TestClient) -> None:
-    response = signed_in.patch(f"/api/v1/devices/{ID}", json={"owner_user_id": None})
-    assert_error(response, 501, "not_implemented")
 
 
 def test_role_without_the_permission_gets_403() -> None:
