@@ -1,0 +1,124 @@
+# ThreatLens v0.1. Read README.md first: the secret files must exist.
+#
+#   docker compose up --build                  API on http://127.0.0.1:8000
+#   docker compose --profile demo up --build   adds Caddy on https://localhost
+
+name: threatlens
+
+x-backend: &backend
+  build:
+    context: ../backend
+    dockerfile: ../infrastructure/Dockerfile
+  image: threatlens-backend:0.1
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: postgres:18.7-trixie
+    environment:
+      # The image makes this role a superuser. Only migrations use it.
+      POSTGRES_USER: tl_owner
+      POSTGRES_DB: threatlens
+      POSTGRES_PASSWORD_FILE: /run/secrets/owner_db_password
+    secrets: [owner_db_password]
+    volumes: ["pgdata:/var/lib/postgresql"] # version 18 and later: not .../data
+    ports: ["127.0.0.1:5432:5432"] # loopback only
+    networks: [data]
+    healthcheck:
+      # Over TCP, because the image's first-run setup server listens only on a socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "tl_owner", "-d", "threatlens"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  # Migration 0001 creates tl_app without a password, so this sets one on every start. To change
+  # the password, replace the secret file and start again.
+  migrate:
+    <<: *backend
+    command: ["sh", "-c", "alembic upgrade head && python -m app.cli set-app-db-password"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://tl_owner@db:5432/threatlens
+    secrets:
+      - { source: owner_db_password, target: db_password }
+      - app_db_password
+    networks: [data]
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://tl_app@db:5432/threatlens
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://localhost,http://localhost:5173}
+      # Trust X-Forwarded-For from Caddy only. Never use '*': clients could choose their address
+      # and so avoid the login limit.
+      FORWARDED_ALLOW_IPS: 172.31.250.10
+    secrets:
+      - { source: app_db_password, target: db_password }
+      - jwt_secret
+    ports: ["127.0.0.1:8000:8000"]
+    networks: [data, edge]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  # Exactly one. Correlation state is in memory, so never scale this service.
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.worker"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://tl_app@db:5432/threatlens
+    secrets:
+      - { source: app_db_password, target: db_password }
+    networks: [data]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.11.9
+    profiles: [demo]
+    environment:
+      THREATLENS_HOST: ${THREATLENS_HOST:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../frontend/dist:/srv/web:ro # run `npm run build` in frontend/ first
+      - caddy_data:/data # holds the private CA, so the root certificate survives restarts
+      - caddy_config:/config
+    ports: ["443:443"]
+    networks:
+      edge: { ipv4_address: 172.31.250.10 }
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+networks:
+  data: {}
+  edge:
+    ipam:
+      config: [{ subnet: 172.31.250.0/24 }]
+
+volumes:
+  pgdata: {}
+  caddy_data: {}
+  caddy_config: {}
+
+secrets:
+  owner_db_password: { file: ./secrets/owner_db_password }
+  app_db_password: { file: ./secrets/app_db_password }
+  jwt_secret: { file: ./secrets/jwt_secret }

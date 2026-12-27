@@ -95,7 +95,7 @@ class ErrorEnvelopeMiddleware:
             nonlocal replaced
             if message["type"] == "http.response.start" and message["status"] == 413:
                 replaced = True
-                response = _response(
+                response = error_response(
                     request, 413, "content_too_large", "The request body is too large", []
                 )
                 await response(scope, receive, send_with_id)
@@ -105,7 +105,7 @@ class ErrorEnvelopeMiddleware:
         await self.app(scope, receive, send_enveloped)
 
 
-def _response(
+def error_response(
     request: Request,
     status_code: int,
     code: str,
@@ -113,19 +113,20 @@ def _response(
     errors: list[FieldError],
     headers: Mapping[str, str] | None = None,
 ) -> JSONResponse:
+    """Build the shared error shape. Middleware uses it, because it cannot raise ApiError."""
     body = ErrorResponse(
         detail=detail, code=code, request_id=get_request_id(request), errors=errors
     )
     return JSONResponse(jsonable_encoder(body), status_code=status_code, headers=headers)
 
 
-def _handle_http_error(request: Request, exc: Exception) -> JSONResponse:
+def handle_http_error(request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, StarletteHTTPException)  # noqa: S101 - narrows the handler type
     if isinstance(exc, ApiError):
         code, errors = exc.code, exc.errors
     else:
         code, errors = HTTPStatus(exc.status_code).name.lower(), []
-    return _response(request, exc.status_code, code, str(exc.detail), errors, exc.headers)
+    return error_response(request, exc.status_code, code, str(exc.detail), errors, exc.headers)
 
 
 def _handle_validation_error(request: Request, exc: Exception) -> JSONResponse:
@@ -135,15 +136,15 @@ def _handle_validation_error(request: Request, exc: Exception) -> JSONResponse:
         FieldError(loc=list(error["loc"]), message=error["msg"], type=error["type"])
         for error in exc.errors()
     ]
-    return _response(request, 422, "validation_error", "The request is not valid", errors)
+    return error_response(request, 422, "validation_error", "The request is not valid", errors)
 
 
 def _handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     # Starlette re-raises after this response, so the server still logs the traceback.
-    return _response(request, 500, "internal_error", "Internal server error", [])
+    return error_response(request, 500, "internal_error", "Internal server error", [])
 
 
 def add_error_handlers(app: FastAPI) -> None:
-    app.add_exception_handler(StarletteHTTPException, _handle_http_error)
+    app.add_exception_handler(StarletteHTTPException, handle_http_error)
     app.add_exception_handler(RequestValidationError, _handle_validation_error)
     app.add_exception_handler(Exception, _handle_unexpected_error)

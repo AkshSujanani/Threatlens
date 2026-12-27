@@ -1,6 +1,5 @@
 """Database engine, session and declarative base."""
 
-import os
 from collections.abc import Iterator
 from datetime import datetime
 from enum import StrEnum
@@ -27,18 +26,23 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Session, mapped_column, sessionmaker
 from sqlalchemy.types import TypeDecorator
 
-# Loopback, throwaway development database. Deployments always set DATABASE_URL.
-DEV_DATABASE_URL = "postgresql+psycopg://postgres@127.0.0.1:55418/tl_test"
+from app.core.config import DatabaseSettings
 
 
 def database_url() -> str:
-    return os.environ.get("DATABASE_URL") or DEV_DATABASE_URL
+    return DatabaseSettings().url()
 
 
 @lru_cache(maxsize=1)
 def get_engine() -> Engine:
     """One pool per process. It connects on first use, so importing the app needs no database."""
-    return create_engine(database_url(), pool_size=10, max_overflow=5, pool_pre_ping=True)
+    return create_engine(
+        database_url(),
+        pool_size=10,
+        max_overflow=5,
+        pool_pre_ping=True,
+        hide_parameters=True,  # database errors are logged, and parameters can hold secrets
+    )
 
 
 @lru_cache(maxsize=1)
