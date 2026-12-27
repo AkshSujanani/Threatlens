@@ -65,9 +65,34 @@ jobs:
           uv export --locked --all-groups --no-emit-project --quiet -o "$RUNNER_TEMP/requirements.txt"
           uv run pip-audit --require-hashes --disable-pip -r "$RUNNER_TEMP/requirements.txt"
 
-  frontend:
-    runs-on: ubuntu-latest
+  backend-windows:
+    name: Backend (Windows, DB-free checks)
+    runs-on: windows-latest
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run mypy app tests scripts
+      - name: Contract tests (no PostgreSQL service container on windows-latest)
+        run: uv run pytest tests/test_event_contracts.py tests/test_route_permissions.py tests/test_pipeline_contract.py
+
+  frontend:
+    name: Frontend (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
     defaults:
       run:
         working-directory: frontend
@@ -84,6 +109,9 @@ jobs:
       - run: npm test
       - run: npx vite build
       - run: npm audit --audit-level=high
+
+  windows-agent:
+    uses: ./.github/workflows/windows-agent.yml
 
   contract-drift:
     runs-on: ubuntu-latest

@@ -1,17 +1,7 @@
 name: Windows Agent
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "agents/windows/**"
-      - "shared/examples/events/**"
-      - ".github/workflows/windows-agent.yml"
-  pull_request:
-    paths:
-      - "agents/windows/**"
-      - "shared/examples/events/**"
-      - ".github/workflows/windows-agent.yml"
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -69,6 +59,8 @@ jobs:
         shell: pwsh
         run: |
           uv run python -c "import sqlite3, sys; print('Python:', sys.version); print('SQLite:', sqlite3.sqlite_version); assert sqlite3.sqlite_version_info >= (3, 44, 0)"
+      - name: Pytest on Windows
+        run: uv run pytest
       - name: Enable reversible audit policy GUIDs
         shell: pwsh
         run: ./scripts/setup-audit-policy.ps1
