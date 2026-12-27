@@ -1,6 +1,7 @@
 """Single worker. A durable lease survives rollback of all batch side effects."""
 
 import logging
+import os
 from datetime import UTC, datetime
 from itertools import groupby
 from time import monotonic, sleep
@@ -12,6 +13,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.contracts.enums import BatchStatus
 from app.contracts.pipeline import CorrelationState
 from app.core.db import get_sessionmaker
+from app.core.logging import configure_logging
 from app.models import Device, IngestBatch, StoredEvent
 from app.modules.detection.pipeline import PlatformServices, detect
 from app.modules.detection.service import HISTORY, SKEW, evaluate_rules
@@ -140,4 +142,5 @@ class Worker:
 
 
 if __name__ == "__main__":
+    configure_logging(os.getenv("LOG_LEVEL", "INFO").upper())
     Worker(get_sessionmaker()).run()

@@ -96,10 +96,11 @@ def related(db: Session, finding: Finding, group_key: str) -> list[Link]:
     return list(links.values())
 
 
-def connect(db: Session, alert: Alert, links: list[Link]) -> None:
+def connect(db: Session, alert: Alert, links: list[Link]) -> list[UUID]:
+    touched: list[UUID] = []
     for link in links:
         left, right = sorted((alert.id, link.other))
-        db.execute(
+        inserted = db.scalar(
             insert(AlertRelationship)
             .values(
                 from_alert_id=left,
@@ -110,4 +111,8 @@ def connect(db: Session, alert: Alert, links: list[Link]) -> None:
                 created_by_rule=alert.rule_id,
             )
             .on_conflict_do_nothing()
+            .returning(AlertRelationship.from_alert_id)
         )
+        if inserted is not None:
+            touched.append(link.other)
+    return touched

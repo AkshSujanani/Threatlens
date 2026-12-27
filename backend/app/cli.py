@@ -9,6 +9,7 @@ import getpass
 import sys
 from collections.abc import Sequence
 from datetime import timedelta
+from pathlib import Path
 
 from psycopg import Connection as PsycopgConnection
 from sqlalchemy import CursorResult, delete, exists, func, select
@@ -22,6 +23,7 @@ from app.core.db import get_engine, get_sessionmaker
 from app.modules.alerts.models import Alert, AlertFinding
 from app.modules.auth import service as auth
 from app.modules.detection.models import FindingEvent
+from app.modules.detection.training import train_model as run_training
 from app.modules.events.models import StoredEvent
 
 EVENT_RETENTION = timedelta(days=30)
@@ -115,6 +117,20 @@ def set_app_db_password(_args: argparse.Namespace) -> None:
     print("Set the password of tl_app")
 
 
+def train_model(args: argparse.Namespace) -> None:
+    """Train and activate an Isolation Forest model from stored ML windows."""
+    with get_sessionmaker().begin() as db:
+        model = run_training(db, Path(args.dir), synthetic=args.synthetic, seed=args.seed)
+        detail = {
+            "model_version_id": str(model.id),
+            "state": model.state.value,
+            "synthetic": args.synthetic,
+        }
+        target = AuditTarget(type="model_version", id=str(model.id))
+        write_audit(db, CLI_ACTOR, "model.train", target, SUCCESS, detail)
+        print(f"Trained model {model.id} (state={model.state.value}, version={model.version})")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description="ThreatLens admin")
     commands = parser.add_subparsers(required=True, metavar="command")
@@ -148,6 +164,18 @@ def build_parser() -> argparse.ArgumentParser:
         "set-app-db-password", help="deployment: give tl_app its password (run as the owner)"
     )
     command.set_defaults(run=set_app_db_password)
+
+    command = commands.add_parser(
+        "train-model", help="fit and activate an Isolation Forest model from ML windows"
+    )
+    command.add_argument("--dir", required=True, help="directory to save the skops artifact")
+    command.add_argument(
+        "--synthetic",
+        action="store_true",
+        help="train on simulator windows (always marks the model provisional)",
+    )
+    command.add_argument("--seed", type=int, default=42)
+    command.set_defaults(run=train_model)
     return parser
 
 

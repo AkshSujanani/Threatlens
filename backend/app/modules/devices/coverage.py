@@ -34,20 +34,29 @@ class RuleInfo:
 RULES: tuple[RuleInfo, ...] = (
     RuleInfo("TL-AUTH-001", "Repeated failed logons", Severity.MEDIUM, (Channel.SECURITY,)),
     RuleInfo("TL-AUTH-002", "Password spraying", Severity.HIGH, (Channel.SECURITY,)),
-    RuleInfo("TL-AUTH-003", "Successful logon after failures", Severity.HIGH, (Channel.SECURITY,)),
-    RuleInfo("TL-ACCT-001", "User account created", Severity.MEDIUM, (Channel.SECURITY,)),
     RuleInfo(
-        "TL-ACCT-002", "Member added to Administrators", Severity.HIGH, (Channel.SECURITY,), True
+        "TL-AUTH-003",
+        "Successful logon after repeated failures",
+        Severity.HIGH,
+        (Channel.SECURITY,),
+    ),
+    RuleInfo("TL-ACCT-001", "Local account created", Severity.MEDIUM, (Channel.SECURITY,)),
+    RuleInfo(
+        "TL-ACCT-002",
+        "Member added to local Administrators",
+        Severity.HIGH,
+        (Channel.SECURITY,),
+        True,
     ),
     RuleInfo(
         "TL-SVC-001",
-        "Suspicious service installed",
+        "Suspicious service installation",
         Severity.HIGH,
         (Channel.SYSTEM, Channel.SECURITY),
     ),
     RuleInfo(
         "TL-TASK-001",
-        "Suspicious scheduled task created",
+        "Suspicious scheduled task",
         Severity.MEDIUM,
         (Channel.SECURITY,),
         True,
@@ -55,7 +64,7 @@ RULES: tuple[RuleInfo, ...] = (
     RuleInfo("TL-LOG-001", "Event log cleared", Severity.HIGH, (Channel.SECURITY, Channel.SYSTEM)),
     RuleInfo(
         "TL-PROC-001",
-        "Process started from a temporary folder",
+        "Process started from Temp or Public",
         Severity.MEDIUM,
         (Channel.SECURITY,),
         True,

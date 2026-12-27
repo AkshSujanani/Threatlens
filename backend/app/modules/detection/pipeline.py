@@ -16,7 +16,7 @@ from app.contracts.pipeline import (
     RiskResult,
     make_group_key,
 )
-from app.models import Alert, AlertFinding, AlertRelationship, Finding, MlWindow
+from app.models import Alert, AlertFinding, AlertRelationship, Device, Finding, MlWindow
 from app.modules.alerts.service import raise_or_update_alert
 from app.modules.detection.features import aligned
 from app.modules.detection.relationships import connect, related
@@ -104,12 +104,49 @@ def publish(
     if alert.status == AlertStatus.CLOSED:
         return
     db.flush()
-    connect(db, alert, links)
+    touched = connect(db, alert, links)
     append_alert(db, alert, risk)
     append_device(db, device.id)
     incident = services.promote(db, alert)
     if incident:
         append_incident(db, incident)
+    if not rescore:
+        for peer_id in touched:
+            _rescore_peer(db, services, peer_id)
+
+
+def _rescore_peer(db: Session, services: PlatformServices, peer_id: UUID) -> None:
+    """Recompute a peer alert's risk after a new relationship edge connects to it."""
+    peer = db.get(Alert, peer_id, with_for_update=True)
+    if peer is None or peer.status == AlertStatus.CLOSED:
+        return
+    latest = db.scalar(
+        select(Finding)
+        .join(AlertFinding, AlertFinding.finding_id == Finding.id)
+        .where(AlertFinding.alert_id == peer.id)
+        .order_by(Finding.last_seen.desc(), Finding.id.desc())
+        .limit(1)
+    )
+    peer_device = db.get(Device, peer.device_id)
+    if latest is None or peer_device is None:
+        return
+    ctx = DeviceContext(
+        id=peer_device.id,
+        hostname=peer_device.hostname,
+        platform=peer_device.platform,
+        kind=peer_device.kind,
+        criticality=peer_device.criticality,
+        exposure=peer_device.exposure,
+        utc_offset_minutes=peer_device.utc_offset_minutes,
+        confirmed_controls=peer_device.confirmed_controls,
+    )
+    p = db.scalar(
+        select(MlWindow.p).where(
+            MlWindow.device_id == peer.device_id,
+            MlWindow.window_start == aligned(peer.last_seen),
+        )
+    )
+    publish(db, services, ctx, latest, peer.ml_status, p, rescore=peer)
 
 
 def detect(
