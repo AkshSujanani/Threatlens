@@ -41,3 +41,6 @@ test-results/
 .vscode/*
 !.vscode/extensions.json
 .DS_Store
+
+# Concept PDF
+*.pdf
